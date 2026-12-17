@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BiliSub — Real-time Bilibili Subtitle Translator Extension</title>
+  <meta name="description" content="BiliSub is a free browser extension that adds real-time multi-language subtitles to Bilibili and YouTube videos. 100+ languages, dual subtitle mode, zero lag. Works on Chrome, Edge, and Firefox.">
+  <meta name="keywords" content="BiliSub, Bilibili translator, Bilibili subtitle, Bilibili English subtitles, Bilibili translate, YouTube subtitle translator, real-time subtitle, dual subtitle, browser extension, Chrome extension, Edge add-on, Firefox add-on, Bilibili AI subtitle, translate Bilibili video">
+  <meta name="author" content="Void VA">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://fazza-abiyyu.github.io/BiliSub-Translator/">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="48x48" href="images/icon48.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="images/icon16.png">
+  <link rel="apple-touch-icon" sizes="128x128" href="images/icon128.png">
+  <meta name="theme-color" content="#FB7299">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BiliSub">
+  <meta property="og:title" content="BiliSub — Real-time Bilibili Subtitle Translator">
+  <meta property="og:description" content="Free browser extension for real-time multi-language subtitles on Bilibili and YouTube. 100+ languages, dual subtitle mode, zero lag.">
+  <meta property="og:url" content="https://fazza-abiyyu.github.io/BiliSub-Translator/">
+  <meta property="og:image" content="https://fazza-abiyyu.github.io/BiliSub-Translator/images/icon128.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <meta property="og:locale:alternate" content="zh_CN">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BiliSub — Real-time Bilibili Subtitle Translator">
+  <meta name="twitter:description" content="Free browser extension for real-time multi-language subtitles on Bilibili and YouTube.">
+  <meta name="twitter:image" content="https://fazza-abiyyu.github.io/BiliSub-Translator/images/icon128.png">
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "BiliSub",
+    "alternateName": "BiliSub Translator",
+    "description": "A browser extension that adds real-time multi-language subtitles to Bilibili and YouTube videos using Google Translate.",
+    "url": "https://fazza-abiyyu.github.io/BiliSub-Translator/",
+    "applicationCategory": "EntertainmentApplication",
+    "operatingSystem": "Chrome, Edge, Firefox",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "5",
+      "ratingCount": "1",
+      "bestRating": "5"
+    },
+    "featureList": [
+      "Real-time subtitle translation",
+      "100+ target languages",
+      "Dual subtitles or translation-only mode",
+      "Automatic AI subtitle detection",
+      "Zero lag translation",
+      "No API key required"
+    ],
+    "inLanguage": "en",
+    "isRelatedTo": {
+      "@type": "CreativeWork",
+      "name": "Bilibili",
+      "url": "https://www.bilibili.com"
+    }
+  }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Fira Code', 'monospace'],
+          },
+          colors: {
+            bili: {
+              50: '#fff0f5',
+              100: '#ffe4ee',
+              500: '#FB7299',
+              600: '#e55a80',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-white text-slate-600 antialiased selection:bg-bili-100 selection:text-bili-600 font-sans">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-8 left-1/2 transform -translate-x-1/2 translate-y-12 opacity-0 transition-all duration-300 bg-slate-900 text-white px-6 py-3 rounded-full flex items-center gap-3 z-50 pointer-events-none shadow-xl">
+    <i data-lucide="check-circle-2" class="text-bili-500 w-5 h-5"></i>
+    <span id="toast-text" class="text-base font-medium">Copied to clipboard</span>
+  </div>
+
+  <!-- Header -->
+  <header class="fixed top-0 inset-x-0 bg-white/90 backdrop-blur-md z-40 border-b border-slate-100" id="header">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3">
+        <img src="images/icon128.png" alt="BiliSub Logo" class="w-9 h-9 rounded-xl object-cover shadow-sm" />
+        <span class="text-xl font-bold tracking-tight text-slate-900">Bili<span class="text-bili-500">Sub</span></span>
+      </a>
+      
+      <nav class="hidden md:flex items-center gap-8">
+        <a href="#features" class="text-base font-medium text-slate-500 hover:text-slate-900 transition-colors">Features</a>
+        <a href="#install" class="text-base font-medium text-slate-500 hover:text-slate-900 transition-colors">Installation</a>
+        <a href="https://github.com/fazza-abiyyu/BiliSub-Translator" target="_blank" class="flex items-center gap-2 text-base font-medium text-slate-500 hover:text-slate-900 transition-colors">
+          <i data-lucide="github" class="w-5 h-5"></i> GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pt-20">
+    <!-- HERO SECTION (Direct to the point) -->
+    <section class="relative overflow-hidden bg-slate-50/50">
+      <div class="max-w-7xl mx-auto px-6 pt-20 pb-24 lg:pt-32 lg:pb-40 flex flex-col lg:flex-row items-center gap-16">
+        
+        <!-- Hero Text (Left) -->
+        <div class="flex-1 text-center lg:text-left z-10">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 text-sm font-semibold mb-6">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            Ready for Chrome, Edge & Firefox
+          </div>
+          
+          <h1 class="text-5xl lg:text-7xl font-extrabold tracking-tight text-slate-900 leading-[1.1] mb-6">
+            Watch Bilibili in <br />
+            <span class="text-bili-500">Your Language.</span>
+          </h1>
+          
+          <p class="text-lg lg:text-xl text-slate-500 leading-relaxed mb-8 max-w-2xl mx-auto lg:mx-0">
+            A seamless browser extension that adds real-time multi-language subtitles to Bilibili videos. No API keys needed, just install and watch.
+          </p>
+          
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+            <a href="https://microsoftedge.microsoft.com/addons/detail/bilisub/geknhkeiknoepgoeemdhkcknekkojkeb" target="_blank" class="w-full sm:w-auto inline-flex items-center gap-2.5 px-6 py-3 bg-bili-500 hover:bg-bili-600 text-white text-sm font-semibold rounded-full transition-colors">
+              <img src="asset/microsoft-edge-svgrepo-com.svg" class="w-4 h-4" alt="Edge">
+              Get on Edge
+            </a>
+            <a href="https://addons.mozilla.org/en-US/firefox/addon/bilisub/" target="_blank" class="w-full sm:w-auto inline-flex items-center gap-2.5 px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold rounded-full transition-colors">
+              <img src="asset/firefox-svgrepo-com.svg" class="w-4 h-4" alt="Firefox">
+              Get on Firefox
+            </a>
+            <a href="https://github.com/fazza-abiyyu/BiliSub-Translator" target="_blank" class="w-full sm:w-auto inline-flex items-center gap-2.5 px-6 py-3 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-full transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" class="w-4 h-4"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2.9-.3 1.9-.4 2.9-.4s2 .1 2.9.4c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.9 1.2 3.2 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+              Source Code
+            </a>
+          </div>
+
+          <!-- Requirement Warning Note -->
+          <div class="mt-10 inline-flex items-start text-left gap-3 bg-amber-50 border border-amber-200/60 rounded-2xl p-4 max-w-xl">
+            <i data-lucide="info" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+            <p class="text-sm text-slate-700">
+              <strong class="text-slate-900">Requirement:</strong> Videos need AI subtitles. The extension prefers <span class="bg-white border border-amber-200 px-1.5 py-0.5 rounded text-xs font-mono text-amber-700">ai-zh</span>/<span class="bg-white border border-amber-200 px-1.5 py-0.5 rounded text-xs font-mono text-amber-700">ai-cn</span> (AI Chinese), and automatically <strong>falls back to <span class="bg-white border border-amber-200 px-1.5 py-0.5 rounded text-xs font-mono text-amber-700">ai-en</span> (AI English)</strong> when no Chinese track exists.
+            </p>
+          </div>
+        </div>
+
+        <!-- Hero Preview Image (Right) -->
+        <div class="flex-1 w-full max-w-2xl lg:max-w-none relative z-10">
+          <div class="rounded-2xl overflow-hidden shadow-2xl shadow-slate-200/50 border border-slate-200 bg-white">
+            <!-- Window mockup header -->
+            <div class="h-8 bg-slate-100 border-b border-slate-200 flex items-center px-4 gap-2">
+              <div class="w-3 h-3 rounded-full bg-rose-400"></div>
+              <div class="w-3 h-3 rounded-full bg-amber-400"></div>
+              <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
+            </div>
+            <img 
+              src="asset/dual-subtitle.png" 
+              alt="BiliSub Dual Subtitle Preview" 
+              class="w-full h-auto object-cover"
+              onerror="this.onerror=null; this.src='https://placehold.co/1200x675/f8fafc/64748b?text=Dual+Subtitle+Preview'"
+            />
+          </div>
+        </div>
+        
+      </div>
+    </section>
+
+    <!-- FEATURES & POPUP PREVIEW -->
+    <section id="features" class="py-24 bg-white">
+      <div class="max-w-7xl mx-auto px-6">
+        
+        <div class="flex flex-col lg:flex-row items-center gap-16">
+          <!-- Popup Preview Images -->
+          <div class="w-full lg:w-1/3 flex justify-center lg:justify-start">
+            <div class="flex flex-col gap-6 w-full max-w-[320px]">
+              <div class="rounded-2xl overflow-hidden shadow-2xl shadow-slate-200/60 border border-slate-100">
+                <img 
+                  src="asset/popup-setting.png" 
+                  alt="Extension Popup Setting" 
+                  class="w-full h-auto object-contain"
+                  onerror="this.onerror=null; this.src='https://placehold.co/400x550/f8fafc/64748b?text=Popup+Preview'"
+                />
+              </div>
+              <div class="rounded-2xl overflow-hidden shadow-2xl shadow-slate-200/60 border border-slate-100">
+                <img 
+                  src="asset/tip-popup-translete.jpeg" 
+                  alt="Popup UI Translation" 
+                  class="w-full h-auto object-contain"
+                  onerror="this.onerror=null; this.src='https://placehold.co/400x550/f8fafc/64748b?text=Popup+Translation'"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Feature List -->
+          <div class="w-full lg:w-2/3">
+            <h2 class="text-3xl lg:text-4xl font-bold text-slate-900 tracking-tight mb-10">Everything you need, <br />nothing you don't.</h2>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-10">
+              
+              <div class="flex gap-4">
+                <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-bili-500 shrink-0">
+                  <i data-lucide="globe-2" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-slate-900 mb-1">100+ Languages</h3>
+                  <p class="text-base text-slate-500">Translate to English, Indonesian, Japanese, and dozens more instantly.</p>
+                </div>
+              </div>
+
+              <div class="flex gap-4">
+                <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-bili-500 shrink-0">
+                  <i data-lucide="split-square-vertical" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-slate-900 mb-1">Dual Subtitle Mode</h3>
+                  <p class="text-base text-slate-500">Show translated text alongside original Chinese for easy learning.</p>
+                </div>
+              </div>
+
+              <div class="flex gap-4">
+                <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-bili-500 shrink-0">
+                  <i data-lucide="zap" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-slate-900 mb-1">Zero Lag</h3>
+                  <p class="text-base text-slate-500">Fast asynchronous translation. Falls back to original text if connection fails.</p>
+                </div>
+              </div>
+
+              <div class="flex gap-4">
+                <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-bili-500 shrink-0">
+                  <i data-lucide="key-round" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-slate-900 mb-1">Ready to use</h3>
+                  <p class="text-base text-slate-500">No API keys, no billing, no sign-ups required. It just works.</p>
+                </div>
+              </div>
+
+              <div class="flex gap-4">
+                <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-bili-500 shrink-0">
+                  <i data-lucide="languages" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-slate-900 mb-1">Popup UI Translation</h3>
+                  <p class="text-base text-slate-500">The popup interface auto-translates to your selected target language for a fully localized experience.</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTALLATION -->
+    <section id="install" class="py-24 bg-slate-50 border-t border-slate-100">
+      <div class="max-w-4xl mx-auto px-6">
+         <div class="text-center mb-16">
+          <h2 class="text-3xl lg:text-4xl font-bold text-slate-900 tracking-tight mb-4">Install in 30 Seconds</h2>
+          <p class="text-lg text-slate-500">Load it manually into Chrome, Edge or Firefox.</p>
+        </div>
+
+        <div class="max-w-3xl mx-auto">
+          
+          <!-- Step 1 -->
+          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 py-8 border-b border-slate-200/60">
+            <div>
+              <div class="flex items-center gap-4 mb-1">
+                <span class="w-8 h-8 rounded-full bg-bili-50 text-bili-500 flex items-center justify-center text-sm font-bold shrink-0">1</span>
+                <h3 class="text-xl font-bold text-slate-900">Clone Repository</h3>
+              </div>
+              <p class="text-base text-slate-500 ml-12">Download the extension files to your computer.</p>
+            </div>
+            
+            <div class="w-full md:w-auto ml-12 md:ml-0">
+              <div class="bg-white rounded-xl p-2 pl-4 flex items-center justify-between border border-slate-200 shadow-sm min-w-[320px]">
+                <code class="font-mono text-sm text-slate-700 truncate pr-4">git clone https://github.com/fazza-abiyyu/BiliSub-Translator.git</code>
+                <button onclick="copyText('git clone https://github.com/fazza-abiyyu/BiliSub-Translator.git')" class="w-10 h-10 shrink-0 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-50 rounded-lg transition-colors">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 py-8 border-b border-slate-200/60">
+            <div>
+              <div class="flex items-center gap-4 mb-1">
+                <span class="w-8 h-8 rounded-full bg-bili-50 text-bili-500 flex items-center justify-center text-sm font-bold shrink-0">2</span>
+                <h3 class="text-xl font-bold text-slate-900">Open Extensions Page</h3>
+              </div>
+              <p class="text-base text-slate-500 ml-12">Paste this into your browser's address bar.</p>
+            </div>
+            
+            <div class="w-full md:w-auto ml-12 md:ml-0">
+              <div class="bg-white rounded-xl p-2 pl-4 flex items-center justify-between border border-slate-200 shadow-sm min-w-[320px]">
+                <code class="font-mono text-sm text-slate-700">chrome://extensions/</code>
+                <button onclick="copyText('chrome://extensions/')" class="w-10 h-10 shrink-0 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-50 rounded-lg transition-colors">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="py-8">
+            <div class="flex items-center gap-4 mb-2">
+              <span class="w-8 h-8 rounded-full bg-bili-50 text-bili-500 flex items-center justify-center text-sm font-bold shrink-0">3</span>
+              <h3 class="text-xl font-bold text-slate-900">Enable & Load</h3>
+            </div>
+            <p class="text-base text-slate-500 ml-12 leading-relaxed">
+              Turn on <strong class="text-slate-800 font-semibold">Developer Mode</strong> (usually top right). Then click <strong class="text-slate-800 font-semibold">Load unpacked</strong> and select the downloaded <code class="bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded text-sm text-slate-700 font-mono">BiliSub-Translator</code> folder. You're done!
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 py-10 bg-white">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <img src="images/icon128.png" alt="Logo" class="w-6 h-6 rounded-md grayscale opacity-60" />
+        <span class="text-slate-500 font-semibold">BiliSub Translator</span>
+      </div>
+      
+      <div class="flex gap-6 text-base text-slate-500 font-medium">
+        <a href="https://microsoftedge.microsoft.com/addons/detail/bilisub/geknhkeiknoepgoeemdhkcknekkojkeb" target="_blank" class="hover:text-slate-900 transition-colors">Edge</a>
+        <a href="https://addons.mozilla.org/en-US/firefox/addon/bilisub/" target="_blank" class="hover:text-slate-900 transition-colors">Firefox</a>
+        <a href="https://github.com/fazza-abiyyu/BiliSub-Translator" target="_blank" class="hover:text-slate-900 transition-colors">GitHub</a>
+        <a href="https://github.com/fazza-abiyyu/BiliSub-Translator/blob/main/LICENSE" target="_blank" class="hover:text-slate-900 transition-colors">MIT License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    // Copy to Clipboard Function
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast();
+      }).catch(err => {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+          document.execCommand('copy');
+          showToast();
+        } catch (err) {
+          console.error('Failed to copy', err);
+        }
+        document.body.removeChild(textArea);
+      });
+    }
+
+    // Toast Animation
+    function showToast() {
+      const toast = document.getElementById('toast');
+      toast.classList.remove('translate-y-12', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      
+      if(window.toastTimeout) clearTimeout(window.toastTimeout);
+      
+      window.toastTimeout = setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-12', 'opacity-0');
+      }, 2500);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "BiliSub",
+  "version": "1.0.5",
+  "description": "Add multi-language subtitles to Bilibili videos using Google Translate",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "alarms",
+    "tabs"
+  ],
+  "host_permissions": [
+    "*://*.bilibili.com/*",
+    "*://*.hdslb.com/*",
+    "*://translate.googleapis.com/*",
+    "*://translate.google.com/*",
+    "*://lingva.ml/*",
+    "*://api.mymemory.translated.net/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "images/icon16.png",
+      "48": "images/icon48.png",
+      "128": "images/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.bilibili.com/*"
+      ],
+      "js": [
+        "interceptor.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "*://*.bilibili.com/*"
+      ],
+      "js": [
+        "src/lib/dom.js",
+        "src/state.js",
+        "src/lib/draggable.js",
+        "src/modules/settings.js",
+        "src/modules/translation.js",
+        "src/modules/subtitles.js",
+        "src/modules/hover.js",
+        "src/index.js"
+      ],
+      "css": [
+        "styles.css"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "icons": {
+    "16": "images/icon16.png",
+    "48": "images/icon48.png",
+    "128": "images/icon128.png"
+  }
+}
